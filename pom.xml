@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="
+             http://maven.apache.org/POM/4.0.0
+             https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.dw</groupId>
+    <artifactId>dw-pyspark-udf-envelope-encryption</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>DW PySpark UDF Envelope Encryption</name>
+
+    <description>
+        Spark UDF wrapper for decrypting envelope-encrypted
+        DynamoDB record images in Databricks.
+    </description>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <maven.compiler.release>17</maven.compiler.release>
+
+        <spark.version>4.1.0</spark.version>
+        <scala.binary.version>2.13</scala.binary.version>
+        <jackson.version>2.20.0</jackson.version>
+
+        <envelope-encryption.version>
+            0.3.0
+        </envelope-encryption.version>
+
+        <junit.version>5.9.1</junit.version>
+
+        <maven-compiler-plugin.version>
+            3.13.0
+        </maven-compiler-plugin.version>
+
+        <maven-surefire-plugin.version>
+            3.2.5
+        </maven-surefire-plugin.version>
+
+        <maven-shade-plugin.version>
+            3.6.0
+        </maven-shade-plugin.version>
+    </properties>
+
+    <dependencies>
+
+        <!-- Supplied by Databricks Runtime. -->
+        <dependency>
+            <groupId>org.apache.spark</groupId>
+            <artifactId>
+                spark-sql_${scala.binary.version}
+            </artifactId>
+            <version>${spark.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!-- Supplied through Spark/Databricks Runtime. -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <!--
+            Downloaded from JFrog by Maven.
+
+            Its required runtime dependencies are resolved transitively
+            and included in the shaded Databricks JAR.
+        -->
+        <dependency>
+            <groupId>com.dw</groupId>
+            <artifactId>
+                dw-kms-envelope-encryption
+            </artifactId>
+            <version>
+                ${envelope-encryption.version}
+            </version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>
+                    maven-compiler-plugin
+                </artifactId>
+                <version>
+                    ${maven-compiler-plugin.version}
+                </version>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>
+                    maven-surefire-plugin
+                </artifactId>
+                <version>
+                    ${maven-surefire-plugin.version}
+                </version>
+            </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>
+                    maven-shade-plugin
+                </artifactId>
+                <version>
+                    ${maven-shade-plugin.version}
+                </version>
+
+                <executions>
+                    <execution>
+                        <id>build-databricks-jar</id>
+                        <phase>package</phase>
+
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+
+                        <configuration>
+                            <shadedArtifactAttached>
+                                true
+                            </shadedArtifactAttached>
+
+                            <shadedClassifierName>
+                                all
+                            </shadedClassifierName>
+
+                            <createDependencyReducedPom>
+                                false
+                            </createDependencyReducedPom>
+
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+        </plugins>
+    </build>
+
+</project>

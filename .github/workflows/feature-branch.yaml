@@ -1,0 +1,42 @@
+name: Feature Branch
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "release/**"
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - closed
+      - labeled
+      - unlabeled
+  merge_group:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.event.merge_group.head_sha }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+  deployments: write
+  issues: write
+  pull-requests: write
+  statuses: read
+  security-events: write
+  actions: read
+
+jobs:
+  feature-branch:
+    uses: DriveWealth/dw-github-workflows/.github/workflows/dwp-feature-branch.yaml@main
+
+    with:
+      runs-on-build: runs-on=${{ github.run_id }}/pool=medium-x64
+      runs-on-preview: runs-on=${{ github.run_id }}/pool=small-x64
+      java-version: "17"
+      maven-goal: "clean deploy -U"
+      docker-compose-engine: native
+
+    secrets: inherit

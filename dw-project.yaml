@@ -1,0 +1,8 @@
+projects:
+  dw-pyspark-udf-envelope-encryption:
+    path: .
+    coord: com.dw:dw-pyspark-udf-envelope-encryption
+    builder: mvn
+    deployer: mvn
+    extra_dep_paths:
+      - pom.xml
